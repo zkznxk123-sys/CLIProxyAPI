@@ -198,9 +198,11 @@ func requestExecutionMetadata(ctx context.Context) map[string]any {
 	// Idempotency-Key is an optional client-supplied header used to correlate retries.
 	// Only include it if the client explicitly provides it.
 	key := ""
+	headerPinnedAuthID := ""
 	if ctx != nil {
 		if ginCtx, ok := ctx.Value("gin").(*gin.Context); ok && ginCtx != nil && ginCtx.Request != nil {
 			key = strings.TrimSpace(ginCtx.GetHeader("Idempotency-Key"))
+			headerPinnedAuthID = strings.TrimSpace(ginCtx.GetHeader("X-Pinned-Auth-ID"))
 		}
 	}
 
@@ -208,7 +210,13 @@ func requestExecutionMetadata(ctx context.Context) map[string]any {
 	if key != "" {
 		meta[idempotencyKeyMetadataKey] = key
 	}
-	if pinnedAuthID := pinnedAuthIDFromContext(ctx); pinnedAuthID != "" {
+	// Context-based pinning (set via WithPinnedAuthID) takes precedence over the
+	// X-Pinned-Auth-ID header so internal callers can override client requests.
+	pinnedAuthID := pinnedAuthIDFromContext(ctx)
+	if pinnedAuthID == "" {
+		pinnedAuthID = headerPinnedAuthID
+	}
+	if pinnedAuthID != "" {
 		meta[coreexecutor.PinnedAuthMetadataKey] = pinnedAuthID
 	}
 	if selectedCallback := selectedAuthIDCallbackFromContext(ctx); selectedCallback != nil {
