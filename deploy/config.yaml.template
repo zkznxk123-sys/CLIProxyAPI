@@ -1,0 +1,22 @@
+port: 8317
+host: ""
+
+remote-management:
+  allow-remote: true
+  secret-key: "${MGMT_SECRET}"
+
+oauth:
+  base-url: "${OAUTH_BASE_URL}"
+
+auth-dir: "/data/auths"
+
+api-keys:
+  - "${API_KEY}"
+
+quota-exceeded:
+  antigravity-credits: false
+
+routing:
+  strategy: "round-robin"
+  session-affinity: true
+  session-affinity-ttl: "24h"

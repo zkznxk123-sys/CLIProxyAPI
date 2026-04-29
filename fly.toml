@@ -1,0 +1,23 @@
+app = "don-doc-cliproxy"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile.fly"
+
+[env]
+  OAUTH_BASE_URL = "https://don-doc-cliproxy.fly.dev"
+
+[http_service]
+  internal_port = 8317
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[mounts]]
+  source = "cliproxy_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
